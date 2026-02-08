@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { postsAPI } from '../services/api';
 
 const Post = ({ post, onDelete, onUpdate }) => {
@@ -15,8 +15,8 @@ const Post = ({ post, onDelete, onUpdate }) => {
     return localStorage.getItem('userId') || localStorage.getItem('user_id');
   };
   
-  // Safely check if post is liked
-  const checkIfLiked = () => {
+  // Safely check if post is liked - wrapped in useCallback
+  const checkIfLiked = useCallback(() => {
     const userId = getUserId();
     if (!userId || !localPost.likes) return false;
     
@@ -24,14 +24,14 @@ const Post = ({ post, onDelete, onUpdate }) => {
       if (!like) return false;
       return like.toString() === userId;
     });
-  };
-  
-  const [isLiked, setIsLiked] = useState(checkIfLiked());
+  }, [localPost.likes, getUserId]);
+
+  const [isLiked, setIsLiked] = useState(() => checkIfLiked());
 
   // Update isLiked when localPost changes
   useEffect(() => {
     setIsLiked(checkIfLiked());
-  }, [localPost]);
+  }, [checkIfLiked]); // Added checkIfLiked to dependencies
 
   const username = localStorage.getItem('username');
   const isOwner = localPost.username === username;
